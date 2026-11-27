@@ -82,3 +82,11 @@ code { background:var(--bg); padding:1px 5px; border-radius:5px; overflow-wrap:a
 
 /* ---------- touch screens: hide keyboard hint ---------- */
 @media (hover: none) { .opt:hover:not(:disabled) { border-color:var(--line); } }
+
+/* ---------- timer ---------- */
+.timerbar { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:8px; }
+.timer { font-variant-numeric:tabular-nums; font-weight:700; }
+.timer.q.low { color:var(--bad); }
+.limit { margin-left:auto; font-size:13px; color:var(--muted); display:flex; gap:6px; align-items:center; }
+.limit select { padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font-size:14px; }
+.bar div.low { background:var(--bad); }
