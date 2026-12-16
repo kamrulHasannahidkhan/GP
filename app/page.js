@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { TOPICS } from "@/lib/topics";
+import { EXAMS } from "@/lib/exams";
 import { dayStreak } from "@/lib/select";
 import { useDB } from "@/components/DBProvider";
 
@@ -28,6 +29,23 @@ export default function Home() {
         <div className="card mini"><div className="big">{all.acc === null ? "-" : all.acc + "%"}</div><div className="muted">overall accuracy</div></div>
         <div className="card mini"><div className="big">{today.n}</div><div className="muted">answered today</div></div>
         <div className="card mini"><div className="big">{streak} 🔥</div><div className="muted">day streak</div></div>
+      </div>
+
+      <div className="row between"><h2>Mock exams</h2><Link href="/exams">All exams →</Link></div>
+      <div className="grid">
+        {EXAMS.map((e) => {
+          const h = db.exams?.[e.id] || [];
+          const best = h.length ? Math.max(...h.map((x) => x.score)) : null;
+          const last = h.length ? h[h.length - 1] : null;
+          return (
+            <div key={e.id} className="card">
+              <h3>{e.title}</h3>
+              <p className="muted">{e.questions.length} questions · {e.minutes} min · −{e.negative} per wrong</p>
+              <p className="muted">{h.length ? `${h.length} attempt(s) · best ${best}/${e.questions.length} · last ${last.score}` : "Not attempted yet"}</p>
+              <div className="row"><Link className="btn" href={`/exams/${e.id}`}>{h.length ? "Take again" : "Start exam"}</Link></div>
+            </div>
+          );
+        })}
       </div>
 
       <h2>Topics</h2>
