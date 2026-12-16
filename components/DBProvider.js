@@ -79,6 +79,11 @@ export default function DBProvider({ children }) {
 
   const addCustom = useCallback((list) => update((d) => { d.custom = [...d.custom, ...list]; return d; }), [update]);
   const removeCustom = useCallback((id) => update((d) => { d.custom = d.custom.filter((x) => x.id !== id); return d; }), [update]);
+  const saveExam = useCallback((id, attempt) => update((d) => {
+    d.exams = d.exams || {};
+    d.exams[id] = [...(d.exams[id] || []), attempt];
+    return d;
+  }), [update]);
   const resetAll = useCallback(() => commit(S.emptyDB()), [commit]);
 
   const importDB = useCallback((obj, mode) => {
@@ -86,6 +91,7 @@ export default function DBProvider({ children }) {
     commit(mode === "replace" ? { ...S.emptyDB(), ...obj } : S.mergeDB(dbRef.current, obj));
   }, [commit]);
 
+  // ---- backup file on your PC
   const linkFile = useCallback(async () => {
     if (!window.showSaveFilePicker) throw new Error("Your browser cannot auto-save to a file. Use Chrome or Edge, or use Download backup.");
     const h = await window.showSaveFilePicker({
@@ -123,7 +129,7 @@ export default function DBProvider({ children }) {
 
   const value = {
     db, ready, allQuestions, file,
-    record, toggleBookmark, addCustom, removeCustom, resetAll, importDB,
+    record, toggleBookmark, addCustom, removeCustom, resetAll, importDB, saveExam,
     linkFile, reconnect, restoreFromLinked, unlinkFile, saveNow: flush,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

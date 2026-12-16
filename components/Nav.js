@@ -12,6 +12,7 @@ export default function Nav() {
     ["/practice?mode=smart&topic=all&n=20", "Mixed test"],
     ["/practice?mode=mistakes&topic=all", `Mistakes (${mistakes})`],
     ["/practice?mode=bookmarks&topic=all", `Saved (${db.bookmarks.length})`],
+    ["/exams", "Exams"],
     ["/add", "Add questions"],
     ["/backup", "Backup"],
   ];
