@@ -9,8 +9,8 @@ const fmt = (s) => {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
   return (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0");
 };
-// text between __ and __ is underlined
-const U = ({ text }) => text.split("__").map((p, i) => (i % 2 ? <u key={i}>{p}</u> : <span key={i}>{p}</span>));
+// text between exactly two underscores (__like this__) is underlined; blanks (______) stay as they are
+const U = ({ text }) => text.split(/(?<!_)__(?!_)/).map((p, i) => (i % 2 ? <u key={i}>{p}</u> : <span key={i}>{p}</span>));
 const runKey = (id) => "gpp_exam_run_" + id;
 
 function grade(exam, answers) {
