@@ -153,3 +153,10 @@ code { background:#eef2fb; }
   .palette { order:-1; position:static; }
   .qcard { scroll-margin-top:90px; }
 }
+
+/* ---------- offwhite (v5): soft off-white page, white cards ---------- */
+:root { --bg:#f6f5f1; }
+html, body { background:var(--bg); }
+.nav { background:#fdfdfb; }
+.card, .opt, .pn, .btn.ghost { background:#ffffff; }
+.form input, .form select, .form textarea, .limit select { background:#ffffff; }
