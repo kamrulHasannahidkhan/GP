@@ -95,27 +95,11 @@ export default function ExamRunner({ id }) {
     try { localStorage.setItem(runKey(id), JSON.stringify({ endAt, answers, flags, idx })); } catch {}
   }, [phase, id, endAt, answers, flags, idx]);
 
-  const pick = useCallback((o) => {
-    setAnswers((a) => { const b = [...a]; b[idx] = b[idx] === o ? null : o; return b; });
-  }, [idx]);
-  const toggleFlag = useCallback(() => setFlags((f) => { const b = [...f]; b[idx] = !b[idx]; return b; }), [idx]);
-
-  useEffect(() => {
-    if (phase !== "run" || !exam) return;
-    const n = exam.questions.length;
-    const onKey = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const k = e.key.toLowerCase();
-      const o = "abcde".indexOf(k);
-      if (o >= 0) pick(o);
-      else if (k >= "1" && k <= "5") pick(Number(k) - 1);
-      else if (k === "arrowright" || k === "n") setIdx((i) => Math.min(i + 1, n - 1));
-      else if (k === "arrowleft" || k === "p") setIdx((i) => Math.max(i - 1, 0));
-      else if (k === "f") toggleFlag();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [phase, exam, pick, toggleFlag]);
+  const pick = useCallback((i, o) => {
+    setAnswers((a) => { const b = [...a]; b[i] = b[i] === o ? null : o; return b; });
+  }, []);
+  const toggleFlag = useCallback((i) => setFlags((f) => { const b = [...f]; b[i] = !b[i]; return b; }), []);
+  const goTo = (i) => { setIdx(i); document.getElementById("q" + i)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   if (!exam) return <p>Exam not found. <Link href="/exams">Back</Link></p>;
   if (!ready) return <p className="muted">Loading…</p>;
@@ -139,7 +123,7 @@ export default function ExamRunner({ id }) {
             <div className="card mini"><div className="big">-{exam.negative}</div><div className="muted">per wrong</div></div>
           </div>
           <p>Options are A-E. Blank questions cost nothing. The timer starts when you press Start and the exam is submitted automatically at zero. If you refresh the page by mistake your progress is kept.</p>
-          <p className="muted">Keys: A-E (or 1-5) choose · click the same option again to clear · N / P next / previous · F flag for review.</p>
+          <p className="muted">All questions are on one page, in order. Click an option to answer, click it again to clear. Use the question numbers on the side to jump, and ⚑ to flag a question for review.</p>
           <div className="row">
             {saved && saved.endAt > Date.now() && <button className="btn" onClick={() => begin(saved)}>Resume unfinished attempt ({fmt(Math.ceil((saved.endAt - Date.now()) / 1000))} left)</button>}
             <button className={saved && saved.endAt > Date.now() ? "btn ghost" : "btn"} onClick={() => begin(null)}>Start new attempt</button>
@@ -232,10 +216,13 @@ export default function ExamRunner({ id }) {
     );
   }
 
-  /* ---------------- running ---------------- */
-  const q = exam.questions[idx];
+  /* ---------------- running: every question on one page, in serial ---------------- */
   const answeredCount = answers.filter((a) => a !== null && a !== undefined).length;
   const low = left <= 300;
+  const confirmSubmit = () => {
+    const blank = n - answeredCount;
+    if (confirm(blank ? `You have ${blank} unanswered question(s). Submit now?` : "Submit your exam?")) submit();
+  };
   return (
     <div className="examgrid">
       <div>
@@ -244,36 +231,52 @@ export default function ExamRunner({ id }) {
             <b>{exam.title}</b>
             <span className={"clock " + (low ? "low" : "")}>⏱ {fmt(left)}</span>
           </div>
-          <span className="muted">Question {idx + 1} of {n} · answered {answeredCount}/{n}</span>
+          <span className="muted">Answered {answeredCount} of {n}</span>
         </div>
+
+        {exam.questions.map((q, i) => {
+          const prevCtx = i > 0 ? exam.questions[i - 1].ctx : null;
+          const showCtx = q.ctx && q.ctx !== prevCtx;
+          const a = answers[i];
+          return (
+            <div key={i} id={"q" + i} className="card qcard">
+              {showCtx && <div className="ctx">{q.ctx}</div>}
+              <div className="row between">
+                <b>Question {q.n}</b>
+                <span className="row" style={{ marginTop: 0 }}>
+                  {a !== null && a !== undefined && <button className="star" onClick={() => pick(i, a)}>Clear</button>}
+                  <button className={"star " + (flags[i] ? "on" : "")} onClick={() => toggleFlag(i)}>{flags[i] ? "⚑ Flagged" : "⚐ Flag"}</button>
+                </span>
+              </div>
+              <p className="qtext"><U text={q.text} /></p>
+              <div className="opts">
+                {q.options.map((o, k) => (
+                  <button key={k} className={"opt " + (a === k ? "picked" : "")} onClick={() => pick(i, k)}>
+                    <span className="key">{L[k]}</span>{o}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+
         <div className="card">
-          {q.ctx && <div className="ctx">{q.ctx}</div>}
-          <p className="qtext"><b>{q.n}.</b> <U text={q.text} /></p>
-          <div className="opts">
-            {q.options.map((o, k) => (
-              <button key={k} className={"opt " + (answers[idx] === k ? "picked" : "")} onClick={() => pick(k)}>
-                <span className="key">{L[k]}</span>{o}
-              </button>
-            ))}
-          </div>
-          <div className="row">
-            <button className="btn ghost" onClick={() => setIdx(Math.max(0, idx - 1))} disabled={idx === 0}>← Previous</button>
-            <button className="btn" onClick={() => setIdx(Math.min(n - 1, idx + 1))} disabled={idx === n - 1}>Next →</button>
-            <button className={"btn ghost " + (flags[idx] ? "flagged" : "")} onClick={toggleFlag}>{flags[idx] ? "⚑ Flagged" : "⚐ Flag"}</button>
-            {answers[idx] !== null && answers[idx] !== undefined && <button className="btn ghost" onClick={() => pick(answers[idx])}>Clear answer</button>}
-          </div>
+          <p>You have answered {answeredCount} of {n} questions.</p>
+          <button className="btn" onClick={confirmSubmit}>Submit exam</button>
         </div>
       </div>
+
       <div className="card palette">
         <h3>Questions</h3>
         <div className="pal">
           {exam.questions.map((x, i) => {
             const a = answers[i] !== null && answers[i] !== undefined;
-            return <button key={i} className={"pn " + (a ? "ans " : "") + (flags[i] ? "flg " : "") + (i === idx ? "cur" : "")} onClick={() => setIdx(i)}>{i + 1}</button>;
+            return <button key={i} className={"pn " + (a ? "ans " : "") + (flags[i] ? "flg " : "")} onClick={() => goTo(i)}>{i + 1}</button>;
           })}
         </div>
-        <p className="muted"><span className="dot ans" /> answered · <span className="dot flg" /> flagged · blank = not answered</p>
-        <button className="btn" onClick={() => { const blank = n - answeredCount; if (confirm(blank ? `You have ${blank} unanswered question(s). Submit now?` : "Submit your exam?")) submit(); }}>Submit exam</button>
+        <p className="muted"><span className="dot ans" /> answered · <span className="dot flg" /> flagged · white = not answered</p>
+        <p className="clock">⏱ {fmt(left)}</p>
+        <button className="btn" onClick={confirmSubmit}>Submit exam</button>
       </div>
     </div>
   );

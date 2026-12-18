@@ -121,3 +121,35 @@ code { background:var(--bg); padding:1px 5px; border-radius:5px; overflow-wrap:a
   .examhead { top:0; }
   .pal { grid-template-columns:repeat(8,1fr); }
 }
+
+/* ---------- theme navy (v4): white background, navy buttons, serial exam page ---------- */
+:root { color-scheme: light; --bg:#ffffff; --card:#ffffff; --ink:#14213d; --muted:#5b6475; --line:#d9deea; --brand:#0b2a6b; --good:#12b76a; --bad:#d92d20; --goodbg:#e8f8f0; --badbg:#fdeceb; }
+html, body { background:#ffffff; color:var(--ink); }
+a { color:var(--brand); }
+.nav { background:#ffffff; border-bottom:1px solid var(--line); }
+.card { background:#ffffff; box-shadow:0 1px 3px rgba(11,42,107,.08); }
+.btn { background:var(--brand); border-color:var(--brand); color:#ffffff; }
+.btn:hover:not(:disabled) { background:#081f50; border-color:#081f50; }
+.btn.ghost { background:#ffffff; color:var(--brand); border-color:var(--brand); }
+.btn.ghost:hover:not(:disabled) { background:#eaf0fc; }
+.btn.flagged { border-color:#f79009; color:#b54708; }
+.opt { background:#ffffff; }
+.opt:hover:not(:disabled) { border-color:var(--brand); background:#f3f6fd; }
+.opt.picked { border-color:var(--brand); background:#e6edfb; }
+.opt.right { background:var(--goodbg); border-color:var(--good); }
+.opt.wrong { background:var(--badbg); border-color:var(--bad); }
+.form input, .form select, .form textarea, .limit select { background:#ffffff; }
+code { background:#eef2fb; }
+.ctx { background:#f3f6fd; border-left-color:var(--brand); }
+.pn { background:#ffffff; }
+.pn.ans { background:#dbe5fb; border-color:var(--brand); color:var(--brand); font-weight:700; }
+.dot { background:#dbe5fb; border-color:var(--brand); }
+.pill.ok { color:var(--brand); border-color:var(--brand); }
+.bar div { background:var(--brand); }
+.star.on { color:#b54708; }
+.qcard { scroll-margin-top:130px; }
+.palette .btn { width:100%; margin-top:6px; }
+@media (max-width: 800px) {
+  .palette { order:-1; position:static; }
+  .qcard { scroll-margin-top:90px; }
+}
